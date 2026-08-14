@@ -9,20 +9,21 @@ const ASSOCIATED_DATA: &[u8] = b"beware of giving it away";
 #[test]
 #[cfg(feature = "heapless")]
 fn two_pushstreams_dont_generate_same_ciphertext() {
-    use aead::heapless::Vec;
+    use aead::arrayvec::ArrayVec;
     use rand_core::TryRngCore;
 
-    let key = Key::generate(&mut OsRng.unwrap_err());
+    let key = Key::generate(OsRng.unwrap_err());
 
-    let (_, mut first_stream) = PushStream::init(&mut OsRng.unwrap_err(), &key);
-    let (_, mut second_stream) = PushStream::init(&mut OsRng.unwrap_err(), &key);
+    let (_, mut first_stream) = PushStream::init(OsRng.unwrap_err(), &key);
+    let (_, mut second_stream) = PushStream::init(OsRng.unwrap_err(), &key);
 
-    let mut first_ciphertext = Vec::<u8, 256>::from_slice(PLAINTEXT).expect("create first vec");
+    let mut first_ciphertext = ArrayVec::<u8, 256>::try_from(PLAINTEXT).expect("create first vec");
     first_stream
         .push(&mut first_ciphertext, ASSOCIATED_DATA, Tag::Message)
         .expect("push in first stream");
 
-    let mut second_ciphertext = Vec::<u8, 256>::from_slice(PLAINTEXT).expect("create second vec");
+    let mut second_ciphertext =
+        ArrayVec::<u8, 256>::try_from(PLAINTEXT).expect("create second vec");
     second_stream
         .push(&mut second_ciphertext, ASSOCIATED_DATA, Tag::Message)
         .expect("push in second stream");
@@ -35,9 +36,9 @@ fn two_pushstreams_dont_generate_same_ciphertext() {
 fn pushstream_doesnt_generate_same_ciphertext_for_same_plaintext() {
     use rand_core::TryRngCore;
 
-    let key = Key::generate(&mut OsRng.unwrap_err());
+    let key = Key::generate(OsRng.unwrap_err());
 
-    let (_, mut stream) = PushStream::init(&mut OsRng.unwrap_err(), &key);
+    let (_, mut stream) = PushStream::init(OsRng.unwrap_err(), &key);
 
     let mut first_ciphertext = Vec::from(PLAINTEXT);
     stream
@@ -57,9 +58,9 @@ fn pushstream_doesnt_generate_same_ciphertext_for_same_plaintext() {
 fn pushed_can_be_pulled() {
     use rand_core::TryRngCore;
 
-    let key = Key::generate(&mut OsRng.unwrap_err());
+    let key = Key::generate(OsRng.unwrap_err());
 
-    let (header, mut push_stream) = PushStream::init(&mut rand_core::OsRng.unwrap_err(), &key);
+    let (header, mut push_stream) = PushStream::init(rand_core::OsRng.unwrap_err(), &key);
     let mut pull_stream = PullStream::init(header, &key);
 
     let mut message = Vec::from(PLAINTEXT);

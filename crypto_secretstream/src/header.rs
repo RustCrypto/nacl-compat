@@ -66,9 +66,9 @@ mod tests {
 
     #[test]
     fn can_be_constructed_by_serialized() {
-        let header = Header::generate(&mut OsRng.unwrap_err());
+        let header = Header::generate(OsRng.unwrap_err());
 
-        let reconstructed_header = Header::from(header);
+        let reconstructed_header = Header::from(*header.as_ref());
 
         assert_eq!(header.as_ref(), reconstructed_header.as_ref());
     }

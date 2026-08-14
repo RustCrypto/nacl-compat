@@ -18,16 +18,16 @@ categories = ["cryptography", "no-std"]
 rust-version = "1.85"
 
 [dependencies]
-aead = { version = "=0.6.0-rc.2", default-features = false }
-cipher = { version = "=0.5.0-rc.1", default-features = false }
+aead = { version = "=0.6.1", default-features = false }
+cipher = { version = "=0.5.2", default-features = false }
 hybrid-array = { version = "0.4.4", features = ["zeroize"] }
-poly1305 = "=0.9.0-rc.2"
+poly1305 = "=0.9.1"
 subtle = { version = "2", default-features = false }
 zeroize = { version = "1", default-features = false }
 
 # optional dependencies
-chacha20 = { version = "=0.10.0-rc.2", optional = true, features = ["zeroize", "xchacha", "legacy"] }
-salsa20 = { version = "=0.11.0-rc.1", optional = true, features = ["zeroize"] }
+chacha20 = { version = "=0.10.0", optional = true, features = ["zeroize", "xchacha", "legacy"] }
+salsa20 = { version = "=0.11.0", optional = true, features = ["zeroize"] }
 
 [dev-dependencies]
 hex-literal = "0.4"
@@ -37,9 +37,11 @@ default = ["alloc", "os_rng", "rand_core", "salsa20"]
 alloc = ["aead/alloc"]
 std = ["alloc"]
 
-heapless = ["aead/heapless"]
+chacha20 = ["dep:chacha20"]
+heapless = ["aead/arrayvec"]
 rand_core = ["aead/rand_core"]
-os_rng = ["aead/os_rng"]
+os_rng = ["aead/getrandom"]
+salsa20 = ["dep:salsa20"]
 
 [package.metadata.docs.rs]
 all-features = true

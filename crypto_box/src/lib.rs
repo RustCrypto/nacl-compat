@@ -13,7 +13,10 @@
 #![cfg_attr(not(all(feature = "os_rng", feature = "std")), doc = "```ignore")]
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! use crypto_box::{
-//!     aead::{Aead, AeadCore, rand_core::{OsRng, TryRngCore}},
+//!     aead::{
+//!         common::getrandom::{rand_core::UnwrapErr, SysRng},
+//!         Aead, Generate, Nonce,
+//!     },
 //!     SalsaBox, PublicKey, SecretKey
 //! };
 //!
@@ -23,7 +26,7 @@
 //!
 //! // Generate a random secret key.
 //! // NOTE: The secret key bytes can be accessed by calling `secret_key.as_bytes()`
-//! let alice_secret_key = SecretKey::generate(&mut OsRng.unwrap_err());
+//! let alice_secret_key = SecretKey::generate(&mut UnwrapErr(SysRng));
 //!
 //! // Get the public key for the secret key we just generated
 //! let alice_public_key_bytes = alice_secret_key.public_key().as_bytes().clone();
@@ -41,7 +44,7 @@
 //! let alice_box = SalsaBox::new(&bob_public_key, &alice_secret_key);
 //!
 //! // Get a random nonce to encrypt the message under
-//! let nonce = SalsaBox::generate_nonce_with_rng(&mut OsRng.unwrap_err());
+//! let nonce = Nonce::<SalsaBox>::generate();
 //!
 //! // Message to encrypt
 //! let plaintext = b"Top secret message we're encrypting";
@@ -96,11 +99,14 @@
 )]
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! use crypto_box::{
-//!     aead::{Aead, AeadCore, Payload, rand_core::{OsRng, TryRngCore}},
+//!     aead::{
+//!         common::getrandom::{rand_core::UnwrapErr, SysRng},
+//!         Aead, Generate, Nonce,
+//!     },
 //!     ChaChaBox, PublicKey, SecretKey
 //! };
 //!
-//! let alice_secret_key = SecretKey::generate(&mut OsRng.unwrap_err());
+//! let alice_secret_key = SecretKey::generate(&mut UnwrapErr(SysRng));
 //! let alice_public_key_bytes = alice_secret_key.public_key().as_bytes().clone();
 //! let bob_public_key = PublicKey::from([
 //!    0xe8, 0x98, 0xc, 0x86, 0xe0, 0x32, 0xf1, 0xeb,
@@ -109,7 +115,7 @@
 //!    0x67, 0x8a, 0x53, 0x78, 0x9d, 0x92, 0xc7, 0x54,
 //! ]);
 //! let alice_box = ChaChaBox::new(&bob_public_key, &alice_secret_key);
-//! let nonce = ChaChaBox::generate_nonce_with_rng(&mut OsRng.unwrap_err());
+//! let nonce = Nonce::<ChaChaBox>::generate();
 //!
 //! // Message to encrypt
 //! let plaintext = b"Top secret message we're encrypting".as_ref();
@@ -143,13 +149,13 @@
 //! This crate has an optional `alloc` feature which can be disabled in e.g.
 //! microcontroller environments that don't have a heap.
 //!
-//! The [`AeadInPlace::encrypt_in_place`] and [`AeadInPlace::decrypt_in_place`]
+//! The [`AeadInOut::encrypt_in_place`] and [`AeadInOut::decrypt_in_place`]
 //! methods accept any type that impls the [`aead::Buffer`] trait which
 //! contains the plaintext for encryption or ciphertext for decryption.
 //!
 //! Note that if you enable the `heapless` feature of this crate,
-//! you will receive an impl of `aead::Buffer` for [`heapless::Vec`]
-//! (re-exported from the `aead` crate as `aead::heapless::Vec`),
+//! you will receive an impl of `aead::Buffer` for [`arrayvec::ArrayVec`]
+//! (re-exported from the `aead` crate as `aead::arrayvec::ArrayVec`),
 //! which can then be passed as the `buffer` parameter to the in-place encrypt
 //! and decrypt methods.
 //!
@@ -163,7 +169,7 @@
 //! [X25519]: https://cr.yp.to/ecdh.html
 //! [XSalsa20Poly1305]: https://nacl.cr.yp.to/secretbox.html
 //! [ECIES]: https://en.wikipedia.org/wiki/Integrated_Encryption_Scheme
-//! [`heapless::Vec`]: https://docs.rs/heapless/latest/heapless/struct.Vec.html
+//! [`arrayvec::ArrayVec`]: https://docs.rs/arrayvec/latest/arrayvec/struct.ArrayVec.html
 
 #[cfg(feature = "seal")]
 extern crate alloc;

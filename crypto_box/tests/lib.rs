@@ -15,7 +15,7 @@ use crypto_box::{
 };
 use curve25519_dalek::EdwardsPoint;
 use hex_literal::hex;
-use rand::{rngs::OsRng, TryRngCore};
+use rand::{rand_core::UnwrapErr, rngs::SysRng};
 
 // Alice's keypair
 const ALICE_SECRET_KEY: [u8; 32] =
@@ -45,7 +45,7 @@ const PLAINTEXT: &[u8] = &[
 
 #[test]
 fn generate_secret_key() {
-    SecretKey::generate(&mut OsRng.unwrap_err());
+    SecretKey::generate(&mut UnwrapErr(SysRng));
 }
 
 #[test]
@@ -242,7 +242,7 @@ fn seal() {
     ];
 
     let pk = PublicKey::from(SEAL_PUBLIC_KEY);
-    let encrypted = pk.seal(&mut OsRng.unwrap_err(), SEAL_PLAINTEXT).unwrap();
+    let encrypted = pk.seal(&mut UnwrapErr(SysRng), SEAL_PLAINTEXT).unwrap();
 
     let sk = SecretKey::from(SEAL_SECRET_KEY);
     assert_eq!(SEAL_PLAINTEXT, sk.unseal(&encrypted).unwrap());
@@ -269,11 +269,10 @@ fn test_seal_regression() {
 
 #[cfg(feature = "chacha20")]
 fn seal_open_roundtrip(this: &ed25519_dalek::SigningKey, other: &ed25519_dalek::SigningKey) {
-    use aead::AeadCore;
+    use aead::{Generate, Nonce};
 
     let msg = b"super secret message!!!!".to_vec();
-    let nonce = crypto_box::ChaChaBox::try_generate_nonce_with_rng(&mut rand::rngs::OsRng)
-        .expect("not enough randomness");
+    let nonce = Nonce::<crypto_box::ChaChaBox>::generate_from_rng(&mut UnwrapErr(SysRng));
 
     let shared_a = {
         let secret_key = crypto_box::SecretKey::from(this.to_scalar());

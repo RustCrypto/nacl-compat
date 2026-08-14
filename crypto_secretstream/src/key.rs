@@ -60,7 +60,7 @@ mod tests {
 
     #[test]
     fn can_be_constructed_by_serialized() {
-        let key = Key::generate(&mut OsRng.unwrap_err());
+        let key = Key::generate(OsRng.unwrap_err());
 
         let reconstructed_key = Key::from(*key.as_ref());
 
