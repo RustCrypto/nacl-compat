@@ -11,7 +11,7 @@ use chacha20::{
 use core::{mem, slice};
 use poly1305::{
     universal_hash::{
-        crypto_common::{BlockSizeUser, IvSizeUser},
+        common::{BlockSizeUser, IvSizeUser},
         UniversalHash,
     },
     Poly1305,
